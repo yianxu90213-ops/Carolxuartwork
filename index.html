@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>許益安 | 當代藝術家</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --cobalt: #0047AB; }
+body {
+  font-family: 'Noto Sans TC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: linear-gradient(to bottom, #0f172a, #1e3a8a, #3b82f6);
+  background-attachment: fixed;
+  color: #f1f5f9;
+  margin: 0;
+}
+.clouds { position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index:-1; overflow:hidden; }
+.cloud { position:absolute; background:rgba(255,255,255,0.85); border-radius:9999px; filter:blur(12px); animation:drift linear infinite; }
+@keyframes drift { from{transform:translateX(-800px)} to{transform:translateX(2600px)} }
+
+.folder-header { cursor:pointer; transition:all 0.3s ease; }
+.portfolio-content { max-height:0; overflow:hidden; transition:max-height 0.6s ease-out; }
+.portfolio-content.open { max-height:3000px; }
+
+/* 燈箱 */
+#lightbox {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.95);
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  overflow-y:auto;
+}
+#lightbox-inner {
+  position:relative;
+  background:#fff;
+  color:#1f2937;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,0.8);
+  max-width:860px;
+  width:100%;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+}
+#lightbox-inner img {
+  width:100%;
+  max-height:55vh;
+  object-fit:cover;
+  display:block;
+}
+#lightbox-body { padding:32px 36px 36px; }
+#lightbox-body h3 { font-size:2rem; font-weight:600; margin:0 0 12px; color:#0f172a; }
+#lightbox-material { font-size:1.05rem; color:#0047AB; font-weight:500; margin:0 0 6px; }
+#lightbox-category { font-size:0.9rem; color:#64748b; margin:0 0 16px; }
+#lightbox-desc { font-size:1rem; line-height:1.85; color:#374151; margin:0 0 20px; white-space:pre-line; }
+#lightbox-year-tag { display:inline-block; background:#e0f2fe; color:#0369a1; font-size:0.8rem; padding:4px 14px; border-radius:999px; font-weight:500; }
+
+/* 圖片點擊放大提示 */
+#lightboxImg { cursor:zoom-in; transition:transform 0.3s ease; }
+
+/* 全螢幕覆蓋層 */
+#img-fullscreen {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.97);
+  z-index:99999;
+  align-items:center;
+  justify-content:center;
+  cursor:zoom-out;
+}
+#img-fullscreen.active { display:flex; }
+#img-fullscreen img {
+  max-width:88vw;
+  max-height:92vh;
+  object-fit:contain;
+  border-radius:8px;
+  box-shadow:0 0 80px rgba(0,0,0,0.9);
+  pointer-events:none;
+  user-select:none;
+}
+#img-fullscreen-hint {
+  position:absolute;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  color:rgba(255,255,255,0.45);
+  font-size:0.78rem;
+  letter-spacing:0.08em;
+  pointer-events:none;
+}
+/* 全螢幕左右切換按鈕 */
+#fs-prev, #fs-next {
+  position:absolute;
+  top:50%; transform:translateY(-50%);
+  background:rgba(255,255,255,0.12);
+  border:none; color:#fff;
+  width:52px; height:52px;
+  border-radius:50%;
+  font-size:1.8rem;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  z-index:10;
+  transition:background 0.2s;
+  backdrop-filter:blur(4px);
+}
+#fs-prev:hover, #fs-next:hover { background:rgba(255,255,255,0.25); }
+#fs-prev { left:24px; }
+#fs-next { right:24px; }
+#fs-counter {
+  position:absolute;
+  top:18px; right:22px;
+  color:rgba(255,255,255,0.55);
+  font-size:0.82rem;
+  letter-spacing:0.08em;
+  pointer-events:none;
+}
+
+/* 燈箱內幻燈片 */
+#lightbox-img-wrap { position:relative; background:#000; }
+#lightbox-img-wrap .lb-btn {
+  position:absolute; top:50%; transform:translateY(-50%);
+  background:rgba(0,0,0,0.5); color:#fff;
+  border:none; border-radius:50%;
+  width:38px; height:38px; font-size:1.4rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  z-index:5; transition:background 0.2s;
+}
+#lightbox-img-wrap .lb-btn:hover { background:rgba(0,0,0,0.9); }
+#lightbox-img-wrap .lb-btn.prev { left:10px; }
+#lightbox-img-wrap .lb-btn.next { right:10px; }
+#lb-counter { position:absolute; bottom:10px; right:14px; background:rgba(0,0,0,0.55); color:#fff; font-size:0.75rem; padding:3px 10px; border-radius:999px; z-index:5; }
+#lightbox-close {
+  position:absolute; top:14px; right:18px;
+  background:rgba(0,0,0,0.55); color:#fff;
+  border:none; border-radius:50%;
+  width:40px; height:40px; font-size:1.2rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  z-index:10; transition:background 0.2s;
+}
+#lightbox-close:hover { background:rgba(0,0,0,0.85); }
+
+/* Smooth scroll */
+html { scroll-behavior: smooth; }
+
+/* 迷你幻燈片（作品卡片） */
+.mini-btn {
+  position:absolute; top:50%; transform:translateY(-50%);
+  background:rgba(0,0,0,0.5); color:#fff;
+  border:none; border-radius:50%;
+  width:30px; height:30px; font-size:1.2rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  z-index:3; transition:background 0.2s; padding:0; line-height:1;
+}
+.mini-btn:hover { background:rgba(0,0,0,0.85); }
+
+/* 幻燈片 */
+.slideshow {
+  position: relative;
+  aspect-ratio: 16/7;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: #1e3a5f;
+}
+.slideshow-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.slideshow-slide {
+  min-width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+}
+.slideshow-slide img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.slideshow-btn {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  border: none;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5;
+  transition: background 0.2s;
+}
+.slideshow-btn:hover { background: rgba(0,0,0,0.75); }
+.slideshow-btn.prev { left: 10px; }
+.slideshow-btn.next { right: 10px; }
+.slideshow-dots {
+  position: absolute;
+  bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 7px; z-index: 5;
+}
+.slideshow-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s;
+  border: none;
+}
+.slideshow-dot.active {
+  background: #fff;
+  transform: scale(1.3);
+}
+.slideshow-counter {
+  position: absolute;
+  top: 12px; right: 14px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  z-index: 5;
+  letter-spacing: 0.05em;
+}
+
+/* ── 星空模式 ── */
+body.night {
+  background: linear-gradient(to bottom, #000000, #0a0a1a, #0d0d2b);
+}
+.stars-layer {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  pointer-events:none; z-index:-1; overflow:hidden; display:none;
+}
+body.night .stars-layer { display:block; }
+body.night .clouds { display:none; }
+
+@keyframes twinkle {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:0.1; transform:scale(0.4); }
+}
+
+/* 夜晚模式導覽列：保持文字清晰 */
+body.night nav {
+  background: rgba(5, 5, 20, 0.92) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+body.night nav span.text-\[#003080\] { color: #93c5fd !important; }
+body.night nav .flex.gap-8 a       { color: #cbd5e1 !important; }
+body.night nav .flex.gap-8 a:hover { color: #93c5fd !important; }
+body.night nav button.text-slate-600 { color: #94a3b8 !important; }
+body.night nav button.text-slate-600:hover { color: #e2e8f0 !important; }
+body.night nav .border-\[#0047AB\]  { border-color: #60a5fa !important; }
+
+/* 切換按鈕 */
+#theme-toggle {
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  transition: all 0.35s ease;
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  color: #1e3a8a;
+}
+body.night #theme-toggle {
+  background: linear-gradient(135deg, #3730a3, #4f46e5);
+  color: #e0e7ff;
+}
+</style>
+</head>
+<body class="min-h-screen pb-20 relative">
+
+<div class="clouds" id="clouds"></div>
+<div class="stars-layer" id="stars"></div>
+
+<!-- Navbar -->
+<nav class="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md z-50 border-b border-slate-200">
+  <div class="max-w-6xl mx-auto px-8 py-5 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <div class="w-6 h-6 rounded-full border-2 border-[#0047AB]"></div>
+      <span class="text-xl font-medium tracking-widest text-[#003080]">許 益 安</span>
+    </div>
+    <div class="flex gap-8 text-sm uppercase tracking-widest text-slate-700">
+      <a href="#about" class="hover:text-[#0047AB] cursor-pointer">關於</a>
+      <a href="#portfolio" class="hover:text-[#0047AB] cursor-pointer">作品</a>
+      <a href="#contact" class="hover:text-[#0047AB] cursor-pointer">聯絡</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="text-slate-600 hover:text-black text-sm tracking-widest">回首頁 ↑</button>
+      <button id="theme-toggle" onclick="toggleTheme()">切換</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="home" class="min-h-screen flex items-center justify-center relative pt-20">
+  <div class="max-w-3xl mx-auto text-center px-6">
+    <p class="text-[#bae6fd] tracking-[0.5em] text-sm mb-6">CONTEMPORARY ARTIST</p>
+    <h1 class="text-7xl md:text-8xl font-medium text-white mb-4">許益安</h1>
+    <p class="text-2xl text-sky-100">當代藝術家</p>
+    <div class="mt-16">
+      <a href="#about" class="inline-block px-12 py-5 border-2 border-white text-white hover:bg-white hover:text-[#003080] transition-all duration-300 text-lg tracking-widest">
+        進入檔案
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 關於 -->
+<section id="about" class="bg-white/10 backdrop-blur-md py-0">
+
+  <!-- 幻燈片：全頁寬，高度固定 500px -->
+  <div class="slideshow" id="aboutSlideshow" style="aspect-ratio:unset;height:500px;border-radius:0;">
+    <div class="slideshow-track" id="slideshowTrack">
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/unabbv.jpeg" alt="許益安 照片 1">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/v8vp72.jpeg" alt="許益安 照片 2">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/fdpkww.jpeg" alt="許益安 照片 3">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/oooq10.jpeg" alt="許益安 照片 4">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/9lrleo.jpeg" alt="許益安 照片 5">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/xd5j07.jpeg" alt="許益安 照片 6">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/l9xkgh.jpeg" alt="許益安 照片 7">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/un00xb.jpeg" alt="許益安 照片 8">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/meialh.jpeg" alt="許益安 照片 9">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/4fdbh8.jpeg" alt="許益安 照片 10">
+      </div>
+      <div class="slideshow-slide">
+        <img src="https://files.catbox.moe/kzzf25.jpeg" alt="許益安 照片 11">
+      </div>
+    </div>
+    <button class="slideshow-btn prev" onclick="slideMove(-1)" style="width:52px;height:52px;font-size:1.6rem;">&#8249;</button>
+    <button class="slideshow-btn next" onclick="slideMove(1)" style="width:52px;height:52px;font-size:1.6rem;">&#8250;</button>
+    <div class="slideshow-dots" id="slideshowDots"></div>
+    <div class="slideshow-counter" id="slideshowCounter">1 / 11</div>
+  </div>
+
+  <!-- 文字介紹 -->
+  <div class="max-w-5xl mx-auto px-8 py-16">
+    <div class="mb-8">
+      <span class="text-[#60a5fa] tracking-widest">ABOUT</span>
+      <h2 class="text-5xl font-medium mt-2 text-white">關於許益安的一切</h2>
+    </div>
+    <div onclick="startTypewriter()" id="typeContainer" class="bg-white/90 text-zinc-800 border border-white/30 p-10 min-h-[320px] cursor-pointer hover:border-white rounded-2xl">
+      <div class="flex items-center gap-3 text-xs tracking-widest text-zinc-500 mb-8" id="typeHint">
+        <div class="w-6 h-px bg-zinc-400"></div>
+        點擊展開介紹
+      </div>
+      <div id="typewriterText" class="text-lg leading-relaxed min-h-[220px]"></div>
+    </div>
+
+    <!-- 更多問題 FAQ -->
+    <div class="mt-10">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-6 h-px bg-white/40"></div>
+        <span class="text-[#60a5fa] tracking-widest text-sm">MORE ABOUT ME</span>
+      </div>
+      <div class="space-y-3" id="faqList">
+
+        <div class="faq-item border border-white/25 rounded-2xl overflow-hidden backdrop-blur-md bg-white/8 cursor-pointer" onclick="toggleFaq(this)">
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-white text-lg tracking-wide">畢業於哪間學校？</span>
+            <span class="faq-icon text-[#60a5fa] text-2xl font-light leading-none select-none transition-transform duration-300">+</span>
+          </div>
+          <div class="faq-answer px-7 overflow-hidden" style="max-height:0;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1)">
+            <p class="text-sky-100 text-lg pb-6 leading-relaxed">
+              2020 國立臺東專科（五專部）副學士
+
+              <p class="text-sky-100 text-lg pb-6 leading-relaxed">
+                2024 國立臺東大學 學士</p>
+          </div>
+        </div>
+
+        <div class="faq-item border border-white/25 rounded-2xl overflow-hidden backdrop-blur-md bg-white/8 cursor-pointer" onclick="toggleFaq(this)">
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-white text-lg tracking-wide">出生日期？</span>
+            <span class="faq-icon text-[#60a5fa] text-2xl font-light leading-none select-none transition-transform duration-300">+</span>
+          </div>
+          <div class="faq-answer px-7 overflow-hidden" style="max-height:0;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1)">
+            <p class="text-sky-100 text-lg pb-6 leading-relaxed">2001 年 2 月 13 日，出生於臺東</p>
+          </div>
+        </div>
+
+        <div class="faq-item border border-white/25 rounded-2xl overflow-hidden backdrop-blur-md bg-white/8 cursor-pointer" onclick="toggleFaq(this)">
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-white text-lg tracking-wide">性別？</span>
+            <span class="faq-icon text-[#60a5fa] text-2xl font-light leading-none select-none transition-transform duration-300">+</span>
+          </div>
+          <div class="faq-answer px-7 overflow-hidden" style="max-height:0;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1)">
+            <p class="text-sky-100 text-lg pb-6 leading-relaxed">生理男 ，自我認定非二元性別 </p>
+          </div>
+        </div>
+
+        <div class="faq-item border border-white/25 rounded-2xl overflow-hidden backdrop-blur-md bg-white/8 cursor-pointer" onclick="toggleFaq(this)">
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-white text-lg tracking-wide">工作經驗？</span>
+            <span class="faq-icon text-[#60a5fa] text-2xl font-light leading-none select-none transition-transform duration-300">+</span>
+          </div>
+          <div class="faq-answer px-7 overflow-hidden" style="max-height:0;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1)">
+            <div class="text-sky-100 text-lg pb-6 leading-relaxed space-y-3">
+              <p>2015－2016　參加東專緣心服務社</p>
+              <p>2016　與臺東榕樹下米苔目產學合作</p>
+              <p>2017　販售 LINE 貼圖個人創作及個人教學</p>
+              <p>2017　實習於臺東卡塔文化工作室（工藝技術交流）</p>
+              <p>2017　參與臺東卑南石山部落校外服務（木工餐具製作工作坊）</p>
+              <p>2021－2022　國立臺東大學 陶藝課助教</p>
+              <p>2023　短期國小老師助教</p>
+              <p>2023　短期國小兼課及課後輔導班老師</p>
+              <p>2022－2024　臺東光季 藝術修復</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item border border-white/25 rounded-2xl overflow-hidden backdrop-blur-md bg-white/8 cursor-pointer" onclick="toggleFaq(this)">
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-white text-lg tracking-wide">證照？</span>
+            <span class="faq-icon text-[#60a5fa] text-2xl font-light leading-none select-none transition-transform duration-300">+</span>
+          </div>
+          <div class="faq-answer px-7 overflow-hidden" style="max-height:0;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1)">
+            <div class="text-sky-100 text-lg pb-6 leading-relaxed space-y-3">
+              <p>2015  工程圖學證照（丙級）</p>
+              <p>2015   國際 PPT 證照</p>
+              <p>2015   CPR 證照</p>
+              <p>2025       
+                        防災士證照（含急救訓）</p>
+            
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item border border-white/25 rounded-2xl overflow-hidden backdrop-blur-md bg-white/8 cursor-pointer" onclick="toggleFaq(this)">
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-white text-lg tracking-wide">展覽／比賽經驗？</span>
+            <span class="faq-icon text-[#60a5fa] text-2xl font-light leading-none select-none transition-transform duration-300">+</span>
+          </div>
+          <div class="faq-answer px-7 overflow-hidden" style="max-height:0;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1)">
+            <div class="text-sky-100 text-lg pb-6 leading-relaxed space-y-3">
+              <p>2016　東專文藝獎（散文組）— 第三名</p>
+              <p>2020　112 級班展「你的世界，PRETTY ALL DAY」</p>
+              <p>2023　臺東大學美術產業學系第十五屆系展《內．外》— 院長獎</p>
+              <p>2024　臺東大學美術產業學系第十六屆系展《藝術的邊界》— 優選</p>
+              <p>2024　國立臺東大學美術產業學系 113 級畢業展「我的宇宙電波」</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- 作品集 -->
+<section id="portfolio" class="max-w-5xl mx-auto px-8 py-24">
+  <div class="mb-12 text-center">
+    <span class="text-[#60a5fa] tracking-widest">WORKS</span>
+    <h2 class="text-5xl font-medium mt-3 text-white">作品集</h2>
+  </div>
+
+  <div class="space-y-8">
+
+    <!-- 2026 -->
+    <div class="portfolio-year" data-year="2026">
+      <div onclick="toggleFolder(this)" class="folder-header flex items-center gap-3 p-5 bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl hover:bg-white/20">
+        <i class="fa-solid fa-folder-plus text-2xl text-[#60a5fa]"></i>
+        <h3 class="text-2xl font-medium">2026</h3>
+      </div>
+      <div class="portfolio-content mt-2 pl-6">
+        <div class="grid md:grid-cols-2 gap-8 pt-4">
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/201/1200/800" data-title="《數位幽靈》" data-material="媒材：新媒體互動裝置" data-category="分類：新媒體藝術" data-year="2026" data-desc="透過即時影像捕捉技術與觀眾進行互動，探討數位時代中身份認同的消逝與重構。當觀眾站在裝置前，螢幕呈現的是延遲數秒的自身影像，在真實與虛擬之間製造陌生感，使人反思在網路社會中個人主體性的流失。
+
+作品以藍光為主要視覺語言，象徵數位空間的冷冽與無界，輔以白噪音音效，引導觀者進入沉浸式的思考狀態。藝術家相信，當代人在數位裝置前的「被凝視」狀態，已成為一種新型態的存在焦慮，而這件作品正是試圖讓這份焦慮變得可見、可感知。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/201/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《數位幽靈》</h4>
+            <p class="text-sm text-sky-200">媒材：新媒體互動裝置</p>
+            <p class="text-xs text-sky-300">分類：新媒體藝術</p>
+            <p class="text-xs text-sky-400 mt-2">透過即時影像與觀眾互動，探討數位時代的身份消逝。</p>
+          </div>
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/160/1200/800" data-title="《聲域》" data-material="媒材：聲音裝置＋空間投影" data-category="分類：新媒體藝術" data-year="2026" data-desc="以田野錄音與即時聲音演算法建構一個沉浸式聽覺空間，觀者在黑暗中隨聲音移動，探索聽覺作為感知媒介的無限可能。
+
+作品邀請觀者閉上眼睛，在純粹的聲音場域中重新感知自身位置與情緒，挑戰視覺主導的當代藝術語境，讓耳朵成為觀看的器官。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/160/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《聲域》</h4>
+            <p class="text-sm text-sky-200">媒材：聲音裝置＋空間投影</p>
+            <p class="text-xs text-sky-300">分類：新媒體藝術</p>
+            <p class="text-xs text-sky-400 mt-2">以田野錄音與演算法建構沉浸式聽覺空間，讓耳朵成為觀看的器官。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2025 -->
+    <div class="portfolio-year" data-year="2025">
+      <div onclick="toggleFolder(this)" class="folder-header flex items-center gap-3 p-5 bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl hover:bg-white/20">
+        <i class="fa-solid fa-folder-plus text-2xl text-[#60a5fa]"></i>
+        <h3 class="text-2xl font-medium">2025</h3>
+      </div>
+      <div class="portfolio-content mt-2 pl-6">
+        <div class="grid md:grid-cols-2 gap-8 pt-4">
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/237/1200/800" data-title="《邊界儀式》" data-material="媒材：行為表演＋錄像" data-category="分類：行為藝術" data-year="2025" data-desc="以身體作為核心媒介，記錄現代人在城市邊緣地帶的孤獨感與連結渴望。藝術家在多個廢棄工業場域中進行長達數小時的身體行動，以重複性的儀式動作對抗都市中不斷加速的生活節奏。
+
+錄像作品以雙頻道呈現，一頻道捕捉藝術家的行動細節，另一頻道則拍攝空曠的場域本身，兩者交疊形成關於「在場」與「缺席」的對話。本系列共進行六場不同地點的行為記錄，最終剪輯為 46 分鐘的影像裝置作品。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/237/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《邊界儀式》</h4>
+            <p class="text-sm text-sky-200">媒材：行為表演＋錄像</p>
+            <p class="text-xs text-sky-300">分類：行為藝術</p>
+            <p class="text-xs text-sky-400 mt-2">以身體作為媒介，記錄現代人在城市邊緣的孤獨與連結。</p>
+          </div>
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/325/1200/800" data-title="《潮汐書寫》" data-material="媒材：錄像＋手工紙本" data-category="分類：跨媒材藝術" data-year="2025" data-desc="回到家鄉台東，以海岸線的潮起潮落作為時間刻度，記錄海浪每日在沙灘留下的痕跡，再將這些短暫的紋路轉譯為手工製作的紙本圖像。
+
+作品探討自然界的書寫行為，以及人類試圖留存、複製那些本質上無法被固定之事物的執念。每一張紙本作品都是一次潮汐的肖像，也是一次關於遺忘與記憶的靜默獨白。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/325/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《潮汐書寫》</h4>
+            <p class="text-sm text-sky-200">媒材：錄像＋手工紙本</p>
+            <p class="text-xs text-sky-300">分類：跨媒材藝術</p>
+            <p class="text-xs text-sky-400 mt-2">以海岸潮汐的痕跡為素材，探討自然的書寫與記憶的留存。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2024 -->
+    <div class="portfolio-year" data-year="2024">
+      <div onclick="toggleFolder(this)" class="folder-header flex items-center gap-3 p-5 bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl hover:bg-white/20">
+        <i class="fa-solid fa-folder-plus text-2xl text-[#60a5fa]"></i>
+        <h3 class="text-2xl font-medium">2024</h3>
+      </div>
+      <div class="portfolio-content mt-2 pl-6">
+        <div class="grid md:grid-cols-2 gap-8 pt-4">
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/870/1200/800" data-title="《破碎的藍》" data-material="媒材：複合媒材裝置" data-category="分類：裝置藝術" data-year="2024" data-desc="以大量回收電子廢棄物與鈷藍色調為主要語言，探討科技文明在快速迭代下所遺留的物質殘骸與精神廢墟。裝置現場堆疊著電路板、電纜、碎裂的螢幕，表面塗覆深淺不一的藍色顏料，在展場燈光下呈現出既迷幻又令人不安的視覺效果。
+
+作品試圖在「崩壞」與「重生」之間建立張力，藝術家相信每一件廢棄物都承載著人類行為的記憶，而藝術的介入正是賦予這些碎片新的敘事可能性。本作品於 2024 年台南藝術博覽會中受到廣泛關注，並獲邀參與後續的巡迴展出計畫。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/870/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《破碎的藍》</h4>
+            <p class="text-sm text-sky-200">媒材：複合媒材裝置</p>
+            <p class="text-xs text-sky-300">分類：裝置藝術</p>
+            <p class="text-xs text-sky-400 mt-2">使用回收電子廢棄物與鈷藍色調，呈現科技文明的崩壞與重生。</p>
+          </div>
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/103/1200/800" data-title="《無聲的房間》" data-material="媒材：場域裝置＋陶瓷件" data-category="分類：裝置藝術" data-year="2024" data-desc="在廢棄廠房內佈置一整個房間的陶瓷碎片，每一片都刻有文字或符號，象徵被遺忘的日常生活記憶。觀者進入空間時必須放慢腳步，在靜默中感受那些破碎物件所承載的沉默語言。
+
+作品延續藝術家對陶藝媒材的深厚情感，同時將其擴展至場域裝置的敘事維度，探討物件、空間與記憶之間的三角關係。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/103/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《無聲的房間》</h4>
+            <p class="text-sm text-sky-200">媒材：場域裝置＋陶瓷件</p>
+            <p class="text-xs text-sky-300">分類：裝置藝術</p>
+            <p class="text-xs text-sky-400 mt-2">以陶瓷碎片佈滿廢棄廠房，探討物件與記憶的沉默語言。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2023 -->
+    <div class="portfolio-year" data-year="2023">
+      <div onclick="toggleFolder(this)" class="folder-header flex items-center gap-3 p-5 bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl hover:bg-white/20">
+        <i class="fa-solid fa-folder-plus text-2xl text-[#60a5fa]"></i>
+        <h3 class="text-2xl font-medium">2023</h3>
+      </div>
+      <div class="portfolio-content mt-2 pl-6">
+        <div class="grid md:grid-cols-2 gap-8 pt-4">
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/119/1200/800" data-title="《皮層》" data-material="媒材：複合媒材繪畫＋陶瓷" data-category="分類：當代藝術" data-year="2023" data-desc="「皮層」探討人體外在與內在之間的邊界——皮膚作為感知的最前線，既是保護也是隔離。作品結合大尺幅複合媒材繪畫與陶瓷雕塑，以肌理、紋路和色澤模擬皮膚的多樣狀態。
+
+這是藝術家從工藝轉向當代藝術的重要里程碑作品，首次將陶藝技術帶入純粹的觀念性表達，探索媒材本身作為敘事主體的可能性。作品於 2023 年國立台東大學藝術系畢業展中獲得評審特別獎。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/119/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《皮層》</h4>
+            <p class="text-sm text-sky-200">媒材：複合媒材繪畫＋陶瓷</p>
+            <p class="text-xs text-sky-300">分類：當代藝術</p>
+            <p class="text-xs text-sky-400 mt-2">探討皮膚作為感知邊界，以陶藝技術進行觀念性表達的里程碑之作。</p>
+          </div>
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/42/1200/800" data-title="《容器》" data-material="媒材：陶瓷＋錄像" data-category="分類：當代藝術" data-year="2023" data-desc="一組十二件手工陶瓷器皿，每件內部投影著不同的短片：一段對話、一個動作、一次呼吸。觀者俯身向容器凝視，彷彿窺見了被收藏於物件之中的細小生命片段。
+
+作品以「容器」作為隱喻，探討記憶如何被盛裝、保存，又如何在時間中緩慢滲漏。陶瓷的易碎性與錄像的流動性形成對比，共同構成關於保存與消逝的詩意辯證。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/42/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《容器》</h4>
+            <p class="text-sm text-sky-200">媒材：陶瓷＋錄像</p>
+            <p class="text-xs text-sky-300">分類：當代藝術</p>
+            <p class="text-xs text-sky-400 mt-2">十二件陶瓷器皿內投影生命片段，探討記憶的盛裝與消逝。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2022 -->
+    <div class="portfolio-year" data-year="2022">
+      <div onclick="toggleFolder(this)" class="folder-header flex items-center gap-3 p-5 bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl hover:bg-white/20">
+        <i class="fa-solid fa-folder-plus text-2xl text-[#60a5fa]"></i>
+        <h3 class="text-2xl font-medium">2022</h3>
+      </div>
+      <div class="portfolio-content mt-2 pl-6">
+        <div class="grid md:grid-cols-2 gap-8 pt-4">
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/539/1200/800" data-title="《土語》" data-material="媒材：陶藝＋複合媒材" data-category="分類：工藝創作" data-year="2022" data-desc="以台東在地土壤為原料，探索不同土質在高溫燒製下呈現出的獨特色澤與肌理，試圖讓材料本身發出聲音，訴說土地的記憶與性格。
+
+這是藝術家在陶藝學習階段的代表性系列作品。每件器物都保留了製作過程中手指的壓痕與土壤的氣孔，藉此強調手工製作中「不完美」的詩意，對抗工業量產的均質美學。共創作二十三件大小不一的器物，組成一場關於土地與人手的對話展覽。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/539/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《土語》</h4>
+            <p class="text-sm text-sky-200">媒材：陶藝＋複合媒材</p>
+            <p class="text-xs text-sky-300">分類：工藝創作</p>
+            <p class="text-xs text-sky-400 mt-2">以台東在地土壤為原料，讓材料訴說土地記憶的代表性陶藝系列。</p>
+          </div>
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://picsum.photos/id/192/1200/800" data-title="《縫隙》" data-material="媒材：複合媒材＋紡織" data-category="分類：工藝創作" data-year="2022" data-desc="將陶片與手工織物縫合在一起，探索兩種截然不同的工藝語言——堅硬與柔軟、永久與短暫、土地與植物——如何在同一件作品中共存並對話。
+
+靈感源自藝術家童年記憶中外祖母編織的布料與海邊撿拾的石頭，作品試圖以物質語言重現那段難以言說的家族情感記憶，讓觀者在觸覺與視覺的雙重體驗中感受那份溫柔的矛盾。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://picsum.photos/id/192/800/600" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《縫隙》</h4>
+            <p class="text-sm text-sky-200">媒材：複合媒材＋紡織</p>
+            <p class="text-xs text-sky-300">分類：工藝創作</p>
+            <p class="text-xs text-sky-400 mt-2">陶片與手工織物的縫合，以物質語言重現家族情感的溫柔矛盾。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2020 -->
+    <div class="portfolio-year" data-year="2020">
+      <div onclick="toggleFolder(this)" class="folder-header flex items-center gap-3 p-5 bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl hover:bg-white/20">
+        <i class="fa-solid fa-folder-plus text-2xl text-[#60a5fa]"></i>
+        <h3 class="text-2xl font-medium">2020</h3>
+      </div>
+      <div class="portfolio-content mt-2 pl-6">
+        <div class="grid md:grid-cols-2 gap-8 pt-4">
+          <div class="group cursor-pointer">
+            <!-- 隱藏的資料區（供燈箱讀取，多張照片用 | 分隔） -->
+            <div
+              class="card-data"
+              data-imgs="https://files.catbox.moe/0k6svk.jpeg|https://files.catbox.moe/t8k3uv.jpeg"
+              data-title="《殘喘的溫柔》"
+              data-material="媒材：珊瑚石、白水泥、環氧樹脂"
+              data-category="分類：複合媒材、工藝創作、實驗"
+              data-year="2020"
+              data-desc="在東部海岸的一次偶然漫步中，一塊被海浪推上岸的珊瑚礁映入眼簾。那片海的壯闊與礁石的滄桑，成為這次創作最初的觸動——以珊瑚作為核心意象透過拼接應用成燈罩結合燈光，透過不同媒材的交疊與對話，轉化為這件作品的實驗語言。
+設計理念：
+人世間彷彿一片漸漸染污的海——人們在洶湧的日常中隨波逐流，失去溫度，也失去了自己的顏色。珊瑚，作為留存於人間的生命痕跡，承載著那些曾讓你怦然心動的初心。它以殘喘之姿守候，等待著你重新憶起，那份屬於自己的柔軟與溫柔。">
+            </div>
+            <!-- 卡片縮圖：迷你幻燈片 -->
+            <div class="mini-slideshow mb-4 border border-white/30 rounded-2xl overflow-hidden relative" style="aspect-ratio:4/3;">
+              <div class="mini-track" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);">
+                <img src="https://files.catbox.moe/0k6svk.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+                <img src="https://files.catbox.moe/t8k3uv.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+              </div>
+              <!-- 左右箭頭 -->
+              <button onclick="miniSlide(this,-1)" class="mini-btn" style="left:8px;">&#8249;</button>
+              <button onclick="miniSlide(this,1)"  class="mini-btn" style="right:8px;">&#8250;</button>
+              <!-- 點擊中間開燈箱 -->
+              <div onclick="showLightboxFromCard(this)" style="position:absolute;inset:0;cursor:pointer;z-index:1;"></div>
+              <!-- 頁碼 -->
+              <span class="mini-counter" style="position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.5);color:#fff;font-size:0.7rem;padding:2px 8px;border-radius:999px;z-index:3;">1 / 2</span>
+            </div>
+            <h4 class="text-xl">《殘喘的溫柔》</h4>
+            <p class="text-sm text-sky-200">媒材：環氧樹脂、白水泥、珊瑚石</p>
+            <p class="text-xs text-sky-300">分類：實驗、工藝創作、複合媒材</p>
+            <p class="text-xs text-sky-400 mt-2">在東部海岸的一次偶然漫步中，一塊被海浪推上岸的珊瑚礁映入眼簾。</p>
+          </div>
+          <div class="group cursor-pointer" onclick="showLightbox(this)">
+            <div data-img="https://files.catbox.moe/qkkgig.jpeg" data-title="《午夜溫柔》" data-material="媒材：陶素胚、環氧樹脂" data-category="分類：工藝創作、實驗、複合媒材" data-year="2020" data-desc="深夜往往是人最誠實的時刻。疲憊卸下之後，我們才意識到，溫柔從來不是遙遠的事——它就藏在觸手可及的地方，安靜地等著被發現。這件作品以環氧樹脂結合陶素胚製成燈罩，透過光在材質中的漫透與暈染。
+            
+設計理念：試圖讓「溫柔」成為一種可以被感知、被靠近的存在。燈亮起的那一刻，不只是照亮空間，更像是一個無聲的擁抱——告訴你，此刻不必一個人撐著。"></div>
+            <div class="overflow-hidden mb-4 border border-white/30 rounded-2xl">
+              <img src="https://files.catbox.moe/qkkgig.jpeg" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <h4 class="text-xl">《午夜溫柔》</h4>
+            <p class="text-sm text-sky-200">媒材：陶素胚、環氧樹脂</p>
+            <p class="text-xs text-sky-300">分類：工藝創作、複合媒材、實驗</p>
+            <p class="text-xs text-sky-400 mt-2">深夜往往是人最誠實的時刻。疲憊卸下之後，我們才意識到。</p>
+          </div>
+
+          <!-- ★ 新增作品 3 ★ -->
+          <div class="group cursor-pointer">
+            <div
+              class="card-data"
+              data-imgs="https://files.catbox.moe/r7e495.jpeg"
+              data-title="《溫 存》"
+              data-material="媒材：陶瓷"
+              data-category="分類：工藝創作"
+              data-year="2020"
+              data-desc="將花草的紋路，以雕刻刻線的方式在陶板皮革硬度之前，塑形半立體蓬鬆的支撐結構，半立體的陶板及釉藥的結合，展現出花草柔潤、有機的紋路。">
+            </div>
+            <div class="mini-slideshow mb-4 border border-white/30 rounded-2xl overflow-hidden relative" style="aspect-ratio:4/3;">
+              <div class="mini-track" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);">
+                <img src="https://files.catbox.moe/r7e495.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+              </div>
+              <div onclick="showLightboxFromCard(this)" style="position:absolute;inset:0;cursor:pointer;z-index:1;"></div>
+            </div>
+            <h4 class="text-xl">《溫 存》</h4>
+            <p class="text-sm text-sky-200">媒材：陶瓷</p>
+            <p class="text-xs text-sky-300">分類：工藝創作</p>
+            <p class="text-xs text-sky-400 mt-2">將花草的紋路，以雕刻刻線的方式在陶板。</p>
+          </div>
+
+          <!-- ★ 擁抱 ★ -->
+          <div class="group cursor-pointer">
+            <div
+              class="card-data"
+              data-imgs="https://files.catbox.moe/k2kxzk.jpeg"
+              data-title="《擁 抱》"
+              data-material="媒材：紅銅、塑膠珠"
+              data-category="分類：工藝創作、實驗"
+              data-year="2020"
+              data-desc="將珊瑚有機的造形化為擬人的擁抱手法，去圍繞中間的塑膠珠，其具象的視覺，如同牡蠣守護著珍珠，擁抱的感受即同牡蠣，而珊瑚的造型取代牡蠣，守護著珍珠。">
+            </div>
+            <div class="mini-slideshow mb-4 border border-white/30 rounded-2xl overflow-hidden relative" style="aspect-ratio:4/3;">
+              <div class="mini-track" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);">
+                <img src="https://files.catbox.moe/k2kxzk.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+              </div>
+              <div onclick="showLightboxFromCard(this)" style="position:absolute;inset:0;cursor:pointer;z-index:1;"></div>
+            </div>
+            <h4 class="text-xl">《擁 抱》</h4>
+            <p class="text-sm text-sky-200">媒材：紅銅、塑膠珠</p>
+            <p class="text-xs text-sky-300">分類：工藝創作、實驗</p>
+            <p class="text-xs text-sky-400 mt-2">將珊瑚有機的造形化為擬人的擁抱手法。</p>
+          </div>
+
+          <!-- ★ 花草-曼陀羅系列 ★ -->
+          <div class="group cursor-pointer">
+            <div
+              class="card-data"
+              data-imgs="https://files.catbox.moe/2c9egk.jpeg|https://files.catbox.moe/fgdknv.jpeg|https://files.catbox.moe/1nvq1y.jpeg|https://files.catbox.moe/8l571b.jpeg"
+              data-title="《花草-曼陀羅系列》"
+              data-material="媒材：電繪"
+              data-category="分類：平面設計、包裝設計"
+              data-year="2020"
+              data-desc="本作品是最早將花草圖像概念的紋路作為發展個人風格符號的一個品牌的意象，將有機線條結合曼陀羅的秩序和重複畫風手法，營造出自然有序但奔放的情感具象。">
+            </div>
+            <div class="mini-slideshow mb-4 border border-white/30 rounded-2xl overflow-hidden relative" style="aspect-ratio:4/3;" data-cur="0">
+              <div class="mini-track" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);">
+                <img src="https://files.catbox.moe/2c9egk.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+                <img src="https://files.catbox.moe/fgdknv.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+                <img src="https://files.catbox.moe/1nvq1y.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+                <img src="https://files.catbox.moe/8l571b.jpeg" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+              </div>
+              <button onclick="miniSlide(this,-1)" class="mini-btn" style="left:8px;">&#8249;</button>
+              <button onclick="miniSlide(this,1)"  class="mini-btn" style="right:8px;">&#8250;</button>
+              <div onclick="showLightboxFromCard(this)" style="position:absolute;inset:0;cursor:pointer;z-index:1;"></div>
+              <span class="mini-counter" style="position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.5);color:#fff;font-size:0.7rem;padding:2px 8px;border-radius:999px;z-index:3;">1 / 4</span>
+            </div>
+            <h4 class="text-xl">《花草-曼陀羅系列》</h4>
+            <p class="text-sm text-sky-200">媒材：電繪</p>
+            <p class="text-xs text-sky-300">分類：平面設計、包裝設計</p>
+            <p class="text-xs text-sky-400 mt-2">本作品是最早將花草圖像概念的紋路作為發展個人風格符號。</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 聯絡 -->
+<section id="contact" class="max-w-3xl mx-auto px-8 py-24 text-center">
+  <span class="text-[#60a5fa] tracking-widest">CONTACT</span>
+  <h2 class="text-5xl font-medium mt-3 text-white mb-10">聯絡我</h2>
+  <div class="bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl p-10 space-y-3 text-lg">
+    <a href="mailto:yianxu90213@gmail.com" target="_blank"
+       class="flex items-center justify-center gap-3 text-sky-100 hover:text-white hover:bg-white/10 transition-all duration-200 rounded-xl px-6 py-3 group">
+      <i class="fa-solid fa-envelope text-[#60a5fa] group-hover:scale-110 transition-transform text-xl w-6"></i>
+      <span>yianxu90213@gmail.com</span>
+    </a>
+    <a href="https://maps.google.com/?q=台東,台灣" target="_blank"
+       class="flex items-center justify-center gap-3 text-sky-100 hover:text-white hover:bg-white/10 transition-all duration-200 rounded-xl px-6 py-3 group">
+      <i class="fa-solid fa-location-dot text-[#60a5fa] group-hover:scale-110 transition-transform text-xl w-6"></i>
+      <span>台東，台灣</span>
+    </a>
+    <a href="https://www.instagram.com/yianxu03102980" target="_blank"
+       class="flex items-center justify-center gap-3 text-sky-100 hover:text-white hover:bg-white/10 transition-all duration-200 rounded-xl px-6 py-3 group">
+      <i class="fa-brands fa-instagram text-[#60a5fa] group-hover:scale-110 transition-transform text-xl w-6"></i>
+      <span>@yianxu03102980</span>
+    </a>
+    <a href="https://youtube.com/@yianxu_23109?si=2AJyOpBhlRapbYHt" target="_blank"
+       class="flex items-center justify-center gap-3 text-sky-100 hover:text-white hover:bg-white/10 transition-all duration-200 rounded-xl px-6 py-3 group">
+      <i class="fa-brands fa-youtube text-[#60a5fa] group-hover:scale-110 transition-transform text-xl w-6"></i>
+      <span>@yianxu_23109</span>
+    </a>
+  </div>
+</section>
+
+<footer class="text-center py-12 text-xs text-sky-200/70">© 2026 許益安 All Rights Reserved</footer>
+
+<!-- 全螢幕看圖層 -->
+<div id="img-fullscreen" onclick="if(event.target===this||event.target===document.getElementById('img-fullscreen-img')||event.target===document.getElementById('img-fullscreen-hint'))closeFullscreen()">
+  <button id="fs-prev" onclick="event.stopPropagation();fsSlide(-1)">&#8249;</button>
+  <img id="img-fullscreen-img" src="" alt="">
+  <button id="fs-next" onclick="event.stopPropagation();fsSlide(1)">&#8250;</button>
+  <span id="fs-counter"></span>
+  <span id="img-fullscreen-hint">點擊任意處關閉・回到介紹</span>
+</div>
+
+<!-- 燈箱 -->
+<div id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <div id="lightbox-inner">
+    <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+    <div id="lightbox-img-wrap">
+      <img id="lightboxImg" src="" alt="作品" onclick="openFullscreen(this.src)" style="width:100%;max-height:55vh;object-fit:cover;display:block;cursor:zoom-in;">
+      <button class="lb-btn prev" id="lb-prev" onclick="lbSlide(-1)" style="display:none;">&#8249;</button>
+      <button class="lb-btn next" id="lb-next" onclick="lbSlide(1)"  style="display:none;">&#8250;</button>
+      <span id="lb-counter" style="display:none;"></span>
+    </div>
+    <div id="lightbox-body">
+      <h3 id="lightboxTitle"></h3>
+      <p id="lightbox-material"></p>
+      <p id="lightbox-category"></p>
+      <p id="lightbox-desc"></p>
+      <span id="lightbox-year-tag"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── 雲朵 ── */
+function createClouds() {
+  const c = document.getElementById('clouds');
+  for (let i = 0; i < 10; i++) {
+    const el = document.createElement('div');
+    const w = Math.random() * 350 + 200;
+    el.className = 'cloud';
+    el.style.cssText = `width:${w}px;height:${w*0.48}px;top:${Math.random()*60}%;animation-duration:${130+Math.random()*110}s;animation-delay:-${Math.random()*200}s;opacity:${Math.random()*0.4+0.5}`;
+    c.appendChild(el);
+  }
+}
+
+/* ── 星空 ── */
+function createStars() {
+  const s = document.getElementById('stars');
+  if (s.childElementCount > 0) return;
+  for (let i = 0; i < 240; i++) {
+    const star = document.createElement('div');
+    const size = Math.random() * 2.8 + 0.5;
+    const dur  = (Math.random() * 3 + 1).toFixed(2);
+    const del  = (Math.random() * 6).toFixed(2);
+    star.style.cssText = `
+      position:absolute;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      border-radius:50%; background:#fff;
+      animation:twinkle ${dur}s ${del}s ease-in-out infinite;
+      opacity:${(Math.random()*0.5+0.5).toFixed(2)};
+    `;
+    s.appendChild(star);
+  }
+}
+
+/* ── 切換 白天 / 夜晚 ── */
+function toggleTheme() {
+  const isNight = document.body.classList.toggle('night');
+  if (isNight) {
+    createStars();
+  }
+}
+
+/* ── 作品資料夾開關 ── */
+function toggleFolder(header) {
+  const content = header.nextElementSibling;
+  const icon = header.querySelector('i');
+  content.classList.toggle('open');
+  icon.classList.toggle('fa-folder-plus');
+  icon.classList.toggle('fa-folder-minus');
+}
+
+/* ── FAQ 問答展開 ── */
+function toggleFaq(item) {
+  const answer = item.querySelector('.faq-answer');
+  const icon = item.querySelector('.faq-icon');
+  const isOpen = answer.style.maxHeight && answer.style.maxHeight !== '0px';
+
+  document.querySelectorAll('.faq-item').forEach(function(el) {
+    el.querySelector('.faq-answer').style.maxHeight = '0px';
+    el.querySelector('.faq-icon').textContent = '+';
+  });
+
+  if (!isOpen) {
+    answer.style.maxHeight = answer.scrollHeight + 'px';
+    icon.textContent = '×';
+  }
+}
+
+/* ── 迷你幻燈片（卡片） ── */
+function miniSlide(btn, dir) {
+  // 阻止事件冒泡，避免觸發燈箱
+  event.stopPropagation();
+  var wrap  = btn.closest('.mini-slideshow');
+  var track = wrap.querySelector('.mini-track');
+  var imgs  = track.querySelectorAll('img');
+  var total = imgs.length;
+  var cur   = parseInt(wrap.dataset.cur || '0');
+  cur = (cur + dir + total) % total;
+  wrap.dataset.cur = cur;
+  track.style.transform = 'translateX(-' + (cur * 100) + '%)';
+  wrap.querySelector('.mini-counter').textContent = (cur + 1) + ' / ' + total;
+}
+
+/* ── 燈箱（支援多圖） ── */
+var lbImgs = [];
+var lbCur  = 0;
+
+function showLightboxFromCard(overlay) {
+  var wrap = overlay.closest('.mini-slideshow');
+  var card = wrap.closest('.group');
+  var data = card.querySelector('.card-data');
+  lbImgs = data.dataset.imgs ? data.dataset.imgs.split('|') : [data.dataset.img];
+  lbCur  = parseInt(wrap.dataset.cur || '0');
+  _openLightbox(data);
+}
+
+function showLightbox(card) {
+  var data = card.querySelector('[data-img]') || card.querySelector('.card-data');
+  if (!data) return;
+  lbImgs = data.dataset.imgs ? data.dataset.imgs.split('|') : [data.dataset.img];
+  lbCur  = 0;
+  _openLightbox(data);
+}
+
+function _openLightbox(data) {
+  document.getElementById('lightboxTitle').textContent    = data.dataset.title;
+  document.getElementById('lightbox-material').textContent = data.dataset.material;
+  document.getElementById('lightbox-category').textContent = data.dataset.category;
+  document.getElementById('lightbox-desc').textContent    = data.dataset.desc;
+  document.getElementById('lightbox-year-tag').textContent = data.dataset.year + ' 年作品';
+  _lbUpdateImg();
+  document.getElementById('lightbox').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function _lbUpdateImg() {
+  document.getElementById('lightboxImg').src = lbImgs[lbCur];
+  var multi = lbImgs.length > 1;
+  document.getElementById('lb-prev').style.display    = multi ? 'flex' : 'none';
+  document.getElementById('lb-next').style.display    = multi ? 'flex' : 'none';
+  document.getElementById('lb-counter').style.display = multi ? 'block' : 'none';
+  if (multi) document.getElementById('lb-counter').textContent = (lbCur + 1) + ' / ' + lbImgs.length;
+}
+
+function lbSlide(dir) {
+  lbCur = (lbCur + dir + lbImgs.length) % lbImgs.length;
+  _lbUpdateImg();
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+/* ── 全螢幕看圖（含幻燈片） ── */
+function openFullscreen(src) {
+  // 從 lbImgs 陣列開啟，從當前 lbCur 位置開始
+  _fsUpdateImg();
+  document.getElementById('img-fullscreen').classList.add('active');
+}
+function _fsUpdateImg() {
+  document.getElementById('img-fullscreen-img').src = lbImgs[lbCur];
+  var multi = lbImgs.length > 1;
+  document.getElementById('fs-prev').style.display = multi ? 'flex' : 'none';
+  document.getElementById('fs-next').style.display = multi ? 'flex' : 'none';
+  document.getElementById('fs-counter').style.display = multi ? 'block' : 'none';
+  if (multi) document.getElementById('fs-counter').textContent = (lbCur + 1) + ' / ' + lbImgs.length;
+}
+function fsSlide(dir) {
+  lbCur = (lbCur + dir + lbImgs.length) % lbImgs.length;
+  _fsUpdateImg();
+  // 同步燈箱主圖
+  document.getElementById('lightboxImg').src = lbImgs[lbCur];
+  if (lbImgs.length > 1) document.getElementById('lb-counter').textContent = (lbCur + 1) + ' / ' + lbImgs.length;
+}
+function closeFullscreen() {
+  var fsImg = document.getElementById('img-fullscreen-img');
+  fsImg.style.transform = 'scale(1)';
+  fsImg.style.transition = '';
+  document.getElementById('img-fullscreen').classList.remove('active');
+}
+
+/* ── 全螢幕 pinch-to-zoom ── */
+(function() {
+  var fs       = null;
+  var fsImg    = null;
+  var startDist = 0;
+  var curScale  = 1;
+  var baseScale = 1;
+
+  function getDist(touches) {
+    var dx = touches[0].clientX - touches[1].clientX;
+    var dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+
+  document.addEventListener('touchstart', function(e) {
+    fs = document.getElementById('img-fullscreen');
+    if (!fs.classList.contains('active')) return;
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      fsImg     = document.getElementById('img-fullscreen-img');
+      startDist = getDist(e.touches);
+      baseScale = curScale;
+    }
+  }, {passive: false});
+
+  document.addEventListener('touchmove', function(e) {
+    fs = document.getElementById('img-fullscreen');
+    if (!fs.classList.contains('active')) return;
+    if (e.touches.length === 2 && fsImg) {
+      e.preventDefault();
+      var dist = getDist(e.touches);
+      curScale  = Math.min(Math.max(baseScale * (dist / startDist), 1), 4);
+      fsImg.style.transition = 'none';
+      fsImg.style.transform  = 'scale(' + curScale + ')';
+    }
+  }, {passive: false});
+
+  document.addEventListener('touchend', function(e) {
+    fs = document.getElementById('img-fullscreen');
+    if (!fs.classList.contains('active')) return;
+    if (e.touches.length < 2 && fsImg) {
+      if (curScale < 1.1) {
+        curScale = 1;
+        fsImg.style.transition = 'transform 0.3s ease';
+        fsImg.style.transform  = 'scale(1)';
+      }
+    }
+  }, {passive: true});
+})();
+
+/* ── 防止頁面本身被雙指縮放跑版 ── */
+document.addEventListener('touchmove', function(e) {
+  if (e.touches.length > 1) {
+    var fs = document.getElementById('img-fullscreen');
+    if (!fs || !fs.classList.contains('active')) {
+      e.preventDefault();
+    }
+  }
+}, {passive: false});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (document.getElementById('img-fullscreen').classList.contains('active')) {
+      closeFullscreen();
+    } else {
+      closeLightbox();
+    }
+  }
+  if (e.key === 'ArrowLeft'  && document.getElementById('img-fullscreen').classList.contains('active')) fsSlide(-1);
+  if (e.key === 'ArrowRight' && document.getElementById('img-fullscreen').classList.contains('active')) fsSlide(1);
+});
+
+/* ── 打字機 ── */
+var isTyping = false;
+function startTypewriter() {
+  if (isTyping) return;
+  isTyping = true;
+  var el = document.getElementById('typewriterText');
+  var hint = document.getElementById('typeHint');
+  if (hint) hint.style.display = 'none';
+  var text = '許益安，2001年2月13日，出生於臺東 。創作歷程橫跨工藝、當代藝術與新媒體藝術，展現出對於媒材語言與情感表達的持續深耕與探索。\n\n前期以工藝產品設計為學習基礎，主修陶藝與複合媒材，藉由不同媒材之間的對話與交融，探索作品的鋪陳脈絡，並將個人的情感感知轉化為具體的創作語彙，形塑出細膩且富有層次的表達方式。\n\n中期銜接大學階段，其創作開始擴展至場域性的視覺呈現，深入探討當代藝術及媒材與觀眾之間的情感交流與互動關係，著重於作品如何在空間中引發觀者的情感投射與共鳴。\n\n後期轉向新媒體藝術領域，以聲音、錄像、行為藝術等多元形式進行創作，重新審視並深化人與人之間的情感連結，探索創作媒材在當代語境中所承載的情感意涵與表達可能性。';
+  el.innerHTML = '';
+  var i = 0;
+  function type() {
+    if (i < text.length) {
+      if (text[i] === '\n' && text[i+1] === '\n') { el.innerHTML += '<br><br>'; i += 2; }
+      else { el.innerHTML += text[i]; i++; }
+      setTimeout(type, 28);
+    } else {
+      isTyping = false;
+    }
+  }
+  type();
+}
+
+/* ── 幻燈片 ── */
+var slideIndex = 0;
+var slideTotal = 0;
+var slideTimer = null;
+
+function initSlideshow() {
+  var slides = document.querySelectorAll('.slideshow-slide');
+  slideTotal = slides.length;
+  var dotsContainer = document.getElementById('slideshowDots');
+  for (var i = 0; i < slideTotal; i++) {
+    var dot = document.createElement('button');
+    dot.className = 'slideshow-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', '第' + (i+1) + '張');
+    (function(idx) {
+      dot.onclick = function() { goToSlide(idx); };
+    })(i);
+    dotsContainer.appendChild(dot);
+  }
+  updateSlide();
+  autoPlay();
+
+  var el = document.getElementById('aboutSlideshow');
+  var startX = 0;
+  el.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) slideMove(dx < 0 ? 1 : -1);
+  }, {passive:true});
+}
+
+function goToSlide(idx) {
+  slideIndex = (idx + slideTotal) % slideTotal;
+  updateSlide();
+  resetAutoPlay();
+}
+
+function slideMove(dir) {
+  goToSlide(slideIndex + dir);
+}
+
+function updateSlide() {
+  document.getElementById('slideshowTrack').style.transform = 'translateX(-' + (slideIndex * 100) + '%)';
+  document.getElementById('slideshowCounter').textContent = (slideIndex + 1) + ' / ' + slideTotal;
+  document.querySelectorAll('.slideshow-dot').forEach(function(d, i) {
+    d.classList.toggle('active', i === slideIndex);
+  });
+}
+
+function autoPlay() {
+  slideTimer = setInterval(function() { slideMove(1); }, 4000);
+}
+
+function resetAutoPlay() {
+  clearInterval(slideTimer);
+  autoPlay();
+}
+
+/* ── 初始化 ── */
+window.onload = function() {
+  createClouds();
+  initSlideshow();
+};
+</script>
+</body>
+</html>
